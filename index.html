@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LosCubos — Sunucuya Katıl</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --gold-dark: #c9982a;
+    --emerald: #2ecc71;
+    --emerald-dark: #1a9150;
+    --dirt: #8b5e3c;
+    --stone: #1a1a2e;
+    --stone-mid: #16213e;
+    --stone-light: #0f3460;
+    --text: #e8e0d0;
+    --text-dim: #a09070;
+    --red: #e74c3c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--stone);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── PIXEL NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10, 10, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid rgba(245, 200, 66, 0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(245,200,66,0.5);
+    text-decoration: none;
+    letter-spacing: 2px;
+  }
+  .nav-logo span { color: var(--emerald); }
+
+  .nav-links { display: flex; gap: 8px; }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--gold); background: rgba(245,200,66,0.1); }
+  .nav-links a.active { color: var(--gold); }
+
+  .nav-links a.btn-vip {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #1a1000;
+    border-radius: 8px;
+  }
+  .nav-links a.btn-vip:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 80px; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ── HERO (HOME) ── */
+  #page-home {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(46,204,113,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 70%, rgba(245,200,66,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0a14 0%, #1a1a2e 50%, #0d1f0d 100%);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 80px);
+    text-align: center;
+    padding: 60px 20px;
+    position: relative;
+  }
+
+  /* Floating cubes */
+  .cube {
+    position: absolute;
+    border-radius: 4px;
+    opacity: 0.15;
+    animation: floatCube linear infinite;
+  }
+  .cube:nth-child(1) { width:40px;height:40px;background:var(--gold);top:10%;left:8%;animation-duration:8s;animation-delay:-2s; }
+  .cube:nth-child(2) { width:24px;height:24px;background:var(--emerald);top:25%;right:12%;animation-duration:11s;animation-delay:-5s; }
+  .cube:nth-child(3) { width:56px;height:56px;background:var(--dirt);top:60%;left:5%;animation-duration:14s;animation-delay:-1s; }
+  .cube:nth-child(4) { width:32px;height:32px;background:var(--gold);bottom:20%;right:8%;animation-duration:9s;animation-delay:-7s; }
+  .cube:nth-child(5) { width:18px;height:18px;background:var(--emerald);bottom:40%;left:20%;animation-duration:13s;animation-delay:-3s; }
+
+  @keyframes floatCube {
+    0%   { transform: translateY(0) rotate(0deg); }
+    50%  { transform: translateY(-40px) rotate(45deg); }
+    100% { transform: translateY(0) rotate(90deg); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(46,204,113,0.15);
+    border: 1px solid rgba(46,204,113,0.4);
+    color: var(--emerald);
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1.05;
+    color: #fff;
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 .gold { color: var(--gold); text-shadow: 0 0 40px rgba(245,200,66,0.6); }
+  .hero h1 .green { color: var(--emerald); text-shadow: 0 0 40px rgba(46,204,113,0.5); }
+
+  .hero-sub {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+    color: #fff;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: all 0.25s;
+    box-shadow: 0 8px 30px rgba(46,204,113,0.3);
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(46,204,113,0.5); filter: brightness(1.1); }
+
+  .btn-secondary {
+    display: inline-block;
+    padding: 16px 40px;
+    background: transparent;
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: rgba(245,200,66,0.1); transform: translateY(-3px); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 80px;
+    padding: 32px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    max-width: 700px;
+    width: 100%;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+
+  /* Features section */
+  .features {
+    padding: 80px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    text-align: center;
+    color: var(--text-dim);
+    margin-bottom: 48px;
+    font-size: 1rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 32px 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--emerald), var(--gold));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-6px); border-color: rgba(245,200,66,0.2); background: rgba(255,255,255,0.05); }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+  .feature-card h3 { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); margin-bottom: 10px; }
+  .feature-card p { color: var(--text-dim); line-height: 1.6; font-size: 0.95rem; }
+
+  /* ── IP PAGE ── */
+  #page-ip {
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 20%, rgba(245,200,66,0.1) 0%, transparent 70%),
+      linear-gradient(180deg, #0a0a14 0%, #1a1a2e 100%);
+  }
+
+  .ip-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .ip-container h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .ip-container .desc {
+    color: var(--text-dim);
+    margin-bottom: 48px;
+    font-size: 1rem;
+  }
+
+  .ip-card {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(245,200,66,0.25);
+    border-radius: 20px;
+    padding: 48px 40px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .ip-label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+
+  .ip-address {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: color 0.2s;
+    word-break: break-all;
+  }
+  .ip-address:hover { color: var(--gold); }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background: rgba(245,200,66,0.12);
+    border: 1px solid rgba(245,200,66,0.4);
+    color: var(--gold);
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    font-family: 'Nunito', sans-serif;
+  }
+  .copy-btn:hover { background: rgba(245,200,66,0.2); }
+  .copy-btn.copied { background: rgba(46,204,113,0.15); border-color: var(--emerald); color: var(--emerald); }
+
+  .server-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .info-chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .info-chip .val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    color: var(--emerald);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .info-chip .key { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+
+  /* Version badge */
+  .version-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(46,204,113,0.2), rgba(46,204,113,0.05));
+    border: 1px solid var(--emerald);
+    color: var(--emerald);
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  /* ── VIP PAGE ── */
+  #page-vip {
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 15%, rgba(245,200,66,0.15) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0a14 0%, #1a1a2e 100%);
+  }
+
+  .vip-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+
+  .vip-container h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .vip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px;
+    margin-top: 48px;
+  }
+
+  .vip-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    position: relative;
+    transition: all 0.3s;
+    overflow: hidden;
+  }
+
+  .vip-card.popular {
+    border-color: var(--gold);
+    background: rgba(245,200,66,0.05);
+    transform: scale(1.03);
+  }
+
+  .popular-tag {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #1a1000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 5px 20px;
+    border-radius: 0 0 10px 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .vip-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .vip-card.popular:hover { transform: translateY(-6px) scale(1.04); }
+
+  .vip-rank {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .rank-bronze { color: #cd7f32; }
+  .rank-gold { color: var(--gold); }
+  .rank-diamond { color: #5dd4f8; }
+
+  .vip-price {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 16px 0 4px;
+  }
+  .vip-price span { font-size: 1rem; color: var(--text-dim); }
+
+  .vip-features {
+    list-style: none;
+    margin: 24px 0 32px;
+    text-align: left;
+  }
+  .vip-features li {
+    padding: 8px 0;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .vip-features li:last-child { border-bottom: none; }
+  .vip-features li::before { content: '✦'; color: var(--emerald); font-size: 0.7rem; flex-shrink: 0; }
+
+  .btn-buy {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.25s;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .btn-buy-bronze { background: linear-gradient(135deg, #7a4c1e, #cd7f32); color: #fff; }
+  .btn-buy-gold   { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); color: #1a1000; }
+  .btn-buy-diamond{ background: linear-gradient(135deg, #1a6a8a, #5dd4f8); color: #0a1520; }
+
+  .btn-buy:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+  /* ── İTEM SATIŞ PAGE ── */
+  #page-shop {
+    background: linear-gradient(180deg, #0a0a14 0%, #1a1a2e 100%);
+  }
+
+  .shop-container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 120px 40px;
+    text-align: center;
+  }
+
+  .shop-container h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .shop-container p {
+    color: var(--text-dim);
+    margin-bottom: 40px;
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  .redirect-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .shop-icon { font-size: 5rem; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-12px);} }
+
+  .redirect-info {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .redirect-info::before { content: '⚡'; }
+
+  /* ── İLETİŞİM PAGE ── */
+  #page-contact {
+    background:
+      radial-gradient(ellipse 60% 40% at 30% 40%, rgba(46,204,113,0.07) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0a14 0%, #1a1a2e 100%);
+  }
+
+  .contact-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+
+  .contact-container h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 700px) {
+    .contact-grid { grid-template-columns: 1fr; }
+    nav { padding: 14px 20px; }
+    .nav-links { gap: 4px; }
+    .nav-links a { padding: 6px 10px; font-size: 0.78rem; }
+    .ip-address { font-size: 1.8rem; }
+    .hero h1 { font-size: 2.5rem; }
+    .stats-bar { gap: 24px; }
+    .vip-card.popular { transform: scale(1); }
+  }
+
+  .contact-form {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px;
+    padding: 36px;
+  }
+
+  .form-group { margin-bottom: 20px; }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--gold);
+  }
+
+  .form-group select option { background: #1a1a2e; }
+
+  .contact-info { display: flex; flex-direction: column; gap: 16px; }
+
+  .contact-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .contact-card:hover { border-color: rgba(245,200,66,0.3); }
+
+  .contact-icon { font-size: 1.8rem; }
+  .contact-card h3 { font-size: 0.85rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .contact-card p { color: var(--text); font-weight: 600; font-size: 1rem; }
+  .contact-card a { color: var(--gold); text-decoration: none; }
+  .contact-card a:hover { text-decoration: underline; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--emerald);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer */
+  footer {
+    background: rgba(0,0,0,0.4);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 28px 40px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+  }
+  footer .footer-logo {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* Hamburger mobile */
+  .hamburger { display: none; background: none; border: none; color: var(--text); font-size: 1.6rem; cursor: pointer; }
+  @media (max-width: 600px) {
+    .hamburger { display: block; }
+    .nav-links { display: none; position: fixed; top: 64px; left: 0; right: 0; flex-direction: column; background: rgba(10,10,20,0.98); padding: 20px; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .nav-links.open { display: flex; }
+    .nav-links a { text-align: center; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">Los<span>Cubos</span></a>
+  <button class="hamburger" onclick="toggleMenu()">☰</button>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Ana Sayfa</a>
+    <a href="#" onclick="showPage('ip')"   id="nav-ip">Sunucu IP</a>
+    <a href="#" onclick="showPage('shop')" id="nav-shop">Item Satış</a>
+    <a href="#" onclick="showPage('contact')" id="nav-contact">İletişim</a>
+    <a href="#" onclick="showPage('vip')"  id="nav-vip" class="btn-vip">⭐ VIP Satın Al</a>
+  </div>
+</nav>
+
+<!-- ── HOME ── -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="cube"></div><div class="cube"></div>
+    <div class="cube"></div><div class="cube"></div><div class="cube"></div>
+
+    <span class="hero-badge">🌿 Towney Sunucusu</span>
+    <h1>Hoş Geldin,<br><span class="gold">Macera</span><span class="green">cı!</span></h1>
+    <p class="hero-sub">Kendi şehrini kur, ittifaklar oluştur, ekonomini büyüt. En iyi Minecraft Towney deneyimi burada başlıyor.</p>
+    <div class="hero-buttons">
+      <a class="btn-primary" onclick="showPage('ip')">🎮 Hemen Katıl</a>
+      <a class="btn-secondary" onclick="showPage('vip')">👑 VIP Paketleri</a>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num">250+</span><span class="stat-label">Oyuncu</span></div>
+      <div class="stat"><span class="stat-num">1</span><span class="stat-label">Cihan</span></div>
+      <div class="stat"><span class="stat-num">15+</span><span class="stat-label">Ulus</span></div>
+      <div class="stat"><span class="stat-num">7/24</span><span class="stat-label">Online</span></div>
+      <div class="stat"><span class="stat-num">1.16.5+</span><span class="stat-label">Sürüm</span></div>
+    </div>
+  </div>
+
+  <div class="features">
+    <h2 class="section-title">Neden LosCubos?</h2>
+    <p class="section-sub">Sıkılmayacağın bir dünya seni bekliyor</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">🏙️</span>
+        <h3>Towny Sistemi</h3>
+        <p>Kendi imparatorluğunu kur, Kral ol. Diğer oyuncuları davet et ve birlikte büyüyün.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚔️</span>
+        <h3>PvP & Savaş</h3>
+        <p>Uluslar arası ittifaklar ve savaşlar. Stratejik hamlelerin zaferi belirler.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📦</span>
+        <h3>Ekonomi</h3>
+        <p>Zengin bir ekonomi sistemi. Pazar alanında ürünlerini sat, servet kazan.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🗺️</span>
+        <h3>Büyük Harita</h3>
+        <p>Keşfedilecek uçsuz bucaksız bir dünya. Her köşede yeni sürprizler sizi bekliyor.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔨</span>
+        <h3>Custom Craftler</h3>
+        <p>Orijinal Minecraft'ta olmayan özel craftler ve itemler ile güçlen.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🎁</span>
+        <h3>Günlük Ödüller</h3>
+        <p>Her gün giriş yap, ödüllerini topla. Aktif oyunculara özel bonuslar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── IP PAGE ── -->
+<section class="page" id="page-ip">
+  <div class="ip-container">
+    <h1>Sunucu Bağlantısı</h1>
+    <p class="desc">Aşağıdaki IP adresini kopyala ve Minecraft'ta "Çok Oyunculu" bölümünden sunucuya gir.</p>
+
+    <div class="ip-card">
+      <p class="ip-label">Sunucu IP Adresi</p>
+      <!-- IP adresi buraya yaz -->
+      <div class="ip-address" onclick="copyIP(this)" title="Kopyalamak için tıkla">
+        play.loscubos.com
+      </div>
+      <button class="copy-btn" onclick="copyIP(null)" id="copyBtn">
+        📋 IP'yi Kopyala
+      </button>
+    </div>
+
+    <div class="server-info-grid">
+      <div class="info-chip">
+        <span class="val">1.16.5+</span>
+        <span class="key">Desteklenen Sürümler</span>
+      </div>
+      <div class="info-chip">
+        <span class="val">Towny</span>
+        <span class="key">Oyun Modu</span>
+      </div>
+      <div class="info-chip">
+        <span class="val">7/24</span>
+        <span class="key">Sunucu Durumu</span>
+      </div>
+      <div class="info-chip">
+        <span class="val">Türkçe</span>
+        <span class="key">Dil</span>
+      </div>
+    </div>
+
+    <div style="margin-top:32px; padding:20px; background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.2); border-radius:12px; text-align:left;">
+      <p style="font-weight:700; color:var(--emerald); margin-bottom:10px;">📌 Nasıl Bağlanılır?</p>
+      <ol style="color:var(--text-dim); line-height:2; padding-left:20px; font-size:0.95rem;">
+        <li>Minecraft'ı aç (Java Edition 1.16.5 veya üstü)</li>
+        <li>"Çok Oyunculu (Multiplayer)" seçeneğine tıkla</li>
+        <li>"Sunucu Ekle" butonuna bas</li>
+        <li>Yukarıdaki IP adresini yapıştır ve kaydet</li>
+        <li>Sunucuya bağlan ve maceraya başla!</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ── VIP PAGE ── -->
+<section class="page" id="page-vip">
+  <div class="vip-container">
+    <h1>VIP Paketleri</h1>
+    <p class="section-sub" style="margin-top:8px;">Oyun deneyimini bir üst seviyeye taşı</p>
+
+    <div class="vip-grid">
+      <!-- BRONZE -->
+      <div class="vip-card">
+        <div class="vip-rank rank-bronze">🥉 Bronze VIP</div>
+        <div class="vip-price">₺25 <span>/ ay</span></div>
+        <ul class="vip-features">
+          <li>Özel Bronze etiketi</li>
+          <li>Öncelikli sunucu girişi</li>
+          <li>Özel Bronze kiti (haftalık)</li>
+          <li>Özel Discord Bronze Etiketi</li>
+        </ul>
+        <!-- Satın alma linki buraya -->
+        <a href="SATIN_ALMA_LINKI_BURAYA" class="btn-buy btn-buy-bronze" target="_blank">Satın Al</a>
+      </div>
+
+      <!-- GOLD (POPULAR) -->
+      <div class="vip-card popular">
+        <div class="popular-tag">⭐ En Popüler</div>
+        <div class="vip-rank rank-gold" style="margin-top:20px;">👑 Gold VIP</div>
+        <div class="vip-price">₺50 <span>/ ay</span></div>
+        <ul class="vip-features">
+          <li>Özel Gold etiketi</li>
+          <li>5 tane /home hakkı günlük</li>
+          <li>Discord Özel Etiket</li>
+          <li>Öncelikli sunucu girişi</li>
+          <li>Özel Gold kiti (haftalık)</li>
+          <li>Krallık desteği</li>
+          <li>Özel chat rengi (altın)</li>
+        </ul>
+        <a href="SATIN_ALMA_LINKI_BURAYA" class="btn-buy btn-buy-gold" target="_blank">Satın Al</a>
+      </div>
+
+      <!-- DIAMOND -->
+      <div class="vip-card">
+        <div class="vip-rank rank-diamond">💎 Diamond VIP</div>
+        <div class="vip-price">₺100 <span>/ ay</span></div>
+        <ul class="vip-features">
+          <li>Özel Diamond etiketi</li>
+          <li>Sınırsız home komutu</li>
+          <li>Max öncelikli giriş</li>
+          <li>Özel Diamond kiti (günlük)</li>
+          <li>Özel chat rengi</li>
+          <li>Yönetici ile özel destek</li>
+          <li>İmparatorluk kurabilme</li>
+          <li>İmparatorluk Desteği</li>
+          <li>Özel imparatorluk arazisi</li>
+        </ul>
+        <a href="SATIN_ALMA_LINKI_BURAYA" class="btn-buy btn-buy-diamond" target="_blank">Satın Al</a>
+      </div>
+    </div>
+
+    <div style="margin-top:48px; text-align:center; padding:24px; background:rgba(255,255,255,0.03); border-radius:12px; border:1px solid rgba(255,255,255,0.07);">
+      <p style="color:var(--text-dim); font-size:0.9rem;">⚡ Satın alma işlemleri güvenli ödeme sistemi üzerinden gerçekleştirilir. Sorularınız için <a href="#" onclick="showPage('contact')" style="color:var(--gold);">iletişim sayfasını</a> ziyaret edin.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── SHOP PAGE ── -->
+<section class="page" id="page-shop">
+  <div class="shop-container">
+    <h1>🛒 Item Satış</h1>
+    <p>Sunucumuzun item satış mağazasını ziyaret etmek için aşağıdaki butona tıkla. Yüzlerce item, özel paketler ve daha fazlası seni bekliyor!</p>
+
+    <div class="redirect-card">
+      <div class="shop-icon">🏪</div>
+      <div>
+        <h2 style="font-family:'Cinzel',serif;font-size:1.4rem;color:#fff;margin-bottom:8px;">Mağazaya Git</h2>
+        <p style="color:var(--text-dim);font-size:0.95rem;margin-bottom:24px;">Mağazamız harici bir platformda bulunmaktadır. Güvenli alışveriş için resmi bağlantıyı kullanın.</p>
+      </div>
+      <!-- Mağaza linki buraya -->
+      <a href="ITEM_SATIS_LINKI_BURAYA" class="btn-primary" target="_blank" style="font-size:1.1rem;padding:18px 48px;">
+        🛒 Mağazayı Aç
+      </a>
+      <div class="redirect-info">Resmi mağaza bağlantısına yönlendirileceksiniz</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT PAGE ── -->
+<section class="page" id="page-contact">
+  <div class="contact-container">
+    <h1>İletişim</h1>
+    <p class="section-sub" style="margin-top:8px;">Sorularınız için bize ulaşın</p>
+
+    <div class="contact-grid">
+      <div class="contact-form">
+        <h2 style="font-family:'Cinzel',serif;font-size:1.3rem;color:var(--gold);margin-bottom:24px;">Mesaj Gönder</h2>
+
+        <div class="form-group">
+          <label>Minecraft Kullanıcı Adı</label>
+          <input type="text" placeholder="Kullanıcı adınız..." id="cf-username">
+        </div>
+        <div class="form-group">
+          <label>E-posta (Opsiyonel)</label>
+          <input type="email" placeholder="mail@example.com" id="cf-email">
+        </div>
+        <div class="form-group">
+          <label>Konu</label>
+          <select id="cf-subject">
+            <option>Genel Soru</option>
+            <option>Ban İtirazı</option>
+            <option>VIP Sorunu</option>
+            <option>Hata Bildirimi</option>
+            <option>İş Birliği</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mesajınız</label>
+          <textarea rows="5" placeholder="Mesajınızı buraya yazın..." id="cf-message"></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:14px;" onclick="sendContact()">📨 Gönder</button>
+      </div>
+
+      <div class="contact-info">
+        <div class="contact-card">
+          <span class="contact-icon">💬</span>
+          <div>
+            <h3>Discord</h3>
+            <!-- Discord linkini buraya yaz -->
+            <p><a href="https://discord.gg/eTpd3TU5D" target="_blank">discord.gg/eTpd3TU5D</a></p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <span class="contact-icon">📧</span>
+          <div>
+            <h3>E-posta</h3>
+            <!-- E-posta adresini buraya yaz -->
+            <p><a href="mailto:info@loscubos.com">info@loscubos.com</a></p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <span class="contact-icon">🎮</span>
+          <div>
+            <h3>Sunucu IP</h3>
+            <p style="color:var(--gold);cursor:pointer;" onclick="copyIP(null)">play.loscubos.com</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <span class="contact-icon">⏰</span>
+          <div>
+            <h3>Destek Saatleri</h3>
+            <p>Hafta içi 17:00 – 23:00 Hafta sonu 15:00-23:00</p>
+          </div>
+        </div>
+        <div style="background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2);border-radius:12px;padding:20px;text-align:center;">
+          <p style="color:var(--emerald);font-weight:700;margin-bottom:6px;">💡 Hızlı Destek</p>
+          <p style="color:var(--text-dim);font-size:0.9rem;">En hızlı cevap için Discord sunucumuza katılın!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">LosCubos</span>
+  <span>© 2025 LosCubos — Tüm hakları saklıdır. Minecraft, Mojang'ın bir ürünüdür.</span>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── PAGE ROUTER ──
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name)?.classList.add('active');
+    window.scrollTo(0,0);
+    document.getElementById('navLinks').classList.remove('open');
+  }
+
+  // ── HAMBURGER ──
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // ── COPY IP ──
+  const IP = 'play.loscubos.com'; // ← IP'yi buraya yaz
+
+  function copyIP(el) {
+    navigator.clipboard.writeText(IP).then(() => {
+      showToast('✅ IP Kopyalandı: ' + IP);
+      const btn = document.getElementById('copyBtn');
+      if(btn){ btn.textContent = '✅ Kopyalandı!'; btn.classList.add('copied'); }
+      setTimeout(() => { if(btn){ btn.textContent='📋 IP\'yi Kopyala'; btn.classList.remove('copied');} }, 2000);
+    });
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── CONTACT FORM ──
+  function sendContact() {
+    const u = document.getElementById('cf-username').value.trim();
+    const m = document.getElementById('cf-message').value.trim();
+    if(!u || !m) { showToast('⚠️ Kullanıcı adı ve mesaj zorunlu!'); return; }
+    showToast('📨 Mesajınız iletildi! En kısa sürede dönüş yapılacak.');
+    document.getElementById('cf-username').value='';
+    document.getElementById('cf-email').value='';
+    document.getElementById('cf-message').value='';
+  }
+</script>
+</body>
+</html>
